@@ -7,6 +7,11 @@ const prospectRateInput = document.querySelector("#prospect-rate");
 const statusMessage = document.querySelector("#calculation-status");
 const currencyPreview = document.querySelector("#currency-preview");
 const languagePreview = document.querySelector("#language-preview");
+const campaignStartInput = document.querySelector("#campaign-start");
+const campaignEndInput = document.querySelector("#campaign-end");
+const milestoneRows = document.querySelector("#milestone-rows");
+const campaignDurationOutput = document.querySelector("#campaign-duration");
+const timelineUnitOutput = document.querySelector("#timeline-unit");
 const currencySymbols = {
   USD: "$",
   EUR: "€",
@@ -30,6 +35,22 @@ const translations = {
     currency: "Currency",
     campaignStart: "Campaign start",
     campaignEnd: "Campaign end",
+    milestonePlanner: "MILESTONE PLANNER",
+    timelineTitle: "Campaign timeline",
+    cumulativeTargets: "Cumulative target by period",
+    totalDuration: "Total duration",
+    timelineUnit: "Timeline unit",
+    periodColumn: "Period",
+    dayUnit: "days",
+    weekUnit: "weeks",
+    monthUnit: "months",
+    dayPeriod: "Day {period}",
+    weekPeriod: "Week {period}",
+    monthPeriod: "Month {period}",
+    milestoneTable: "Cumulative campaign milestones",
+    selectCampaignDates: "Select both campaign dates to calculate the timeline.",
+    invalidCampaignDates: "Campaign end must be on or after campaign start.",
+    unavailableMilestones: "Enter valid revenue and average order value to generate milestones.",
     revenue: "Total revenue",
     averageOrderValue: "Average order value",
     formulaTitle: "How it is calculated",
@@ -72,6 +93,22 @@ const translations = {
     currency: "Devise",
     campaignStart: "Début de campagne",
     campaignEnd: "Fin de campagne",
+    milestonePlanner: "PLANIFICATION DES JALONS",
+    timelineTitle: "Calendrier de campagne",
+    cumulativeTargets: "Objectif cumulé par période",
+    totalDuration: "Durée totale",
+    timelineUnit: "Unité de temps",
+    periodColumn: "Période",
+    dayUnit: "jours",
+    weekUnit: "semaines",
+    monthUnit: "mois",
+    dayPeriod: "Jour {period}",
+    weekPeriod: "Semaine {period}",
+    monthPeriod: "Mois {period}",
+    milestoneTable: "Jalons cumulés de la campagne",
+    selectCampaignDates: "Sélectionnez les deux dates de campagne pour calculer le calendrier.",
+    invalidCampaignDates: "La fin de campagne doit être postérieure ou égale à son début.",
+    unavailableMilestones: "Saisissez un chiffre d’affaires et une valeur moyenne de commande valides pour générer les jalons.",
     revenue: "Chiffre d’affaires total",
     averageOrderValue: "Valeur moyenne d’une commande",
     formulaTitle: "Méthode de calcul",
@@ -114,6 +151,22 @@ const translations = {
     currency: "Валута",
     campaignStart: "Начало на кампанията",
     campaignEnd: "Край на кампанията",
+    milestonePlanner: "ПЛАНИРАНЕ НА ЕТАПИ",
+    timelineTitle: "График на кампанията",
+    cumulativeTargets: "Натрупваща се цел за периода",
+    totalDuration: "Обща продължителност",
+    timelineUnit: "Мерна единица",
+    periodColumn: "Период",
+    dayUnit: "дни",
+    weekUnit: "седмици",
+    monthUnit: "месеца",
+    dayPeriod: "Ден {period}",
+    weekPeriod: "Седмица {period}",
+    monthPeriod: "Месец {period}",
+    milestoneTable: "Натрупващи се етапи на кампанията",
+    selectCampaignDates: "Изберете начална и крайна дата, за да изчислите графика.",
+    invalidCampaignDates: "Краят на кампанията трябва да е на или след началната дата.",
+    unavailableMilestones: "Въведете валиден оборот и средна стойност на поръчката, за да генерирате етапите.",
     revenue: "Общ оборот",
     averageOrderValue: "Средна стойност на поръчката",
     formulaTitle: "Начин на изчисление",
@@ -149,6 +202,7 @@ let currentLanguage = languageInput.value;
 let numberFormatter = new Intl.NumberFormat(languageSettings[currentLanguage].locale, {
   maximumFractionDigits: 0,
 });
+let currentTargets = null;
 
 const outputs = {
   prospects: document.querySelector("#prospects-count"),
@@ -210,6 +264,7 @@ function setUnavailable(message) {
   });
   document.querySelector("#axis-maximum").textContent = "—";
   statusMessage.textContent = message;
+  updateCampaignTimeline(null);
 }
 
 function updateCalculator() {
@@ -249,6 +304,8 @@ function updateCalculator() {
 
   document.querySelector("#axis-maximum").textContent = `${numberFormatter.format(maximum)} ${translations[currentLanguage].people}`;
   statusMessage.textContent = "";
+  currentTargets = values;
+  updateCampaignTimeline(values);
 }
 
 function updateCurrencySymbols() {
@@ -264,6 +321,95 @@ function formatLocalDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function dateToUtcDay(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+function updateCampaignTimeline(targets = currentTargets) {
+  const translation = translations[currentLanguage];
+  const startValue = campaignStartInput.value;
+  const endValue = campaignEndInput.value;
+  milestoneRows.replaceChildren();
+
+  if (!startValue || !endValue) {
+    campaignDurationOutput.textContent = "—";
+    timelineUnitOutput.textContent = "—";
+    document.querySelector("#timeline-status").textContent = translation.selectCampaignDates;
+    return;
+  }
+
+  const elapsedDays = dateToUtcDay(endValue) - dateToUtcDay(startValue);
+  if (elapsedDays < 0) {
+    campaignDurationOutput.textContent = "—";
+    timelineUnitOutput.textContent = "—";
+    document.querySelector("#timeline-status").textContent = translation.invalidCampaignDates;
+    return;
+  }
+
+  const durationDays = Math.max(1, elapsedDays);
+  const durationFormatter = new Intl.NumberFormat(languageSettings[currentLanguage].locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  campaignDurationOutput.textContent = [
+    `${durationFormatter.format(durationDays)} ${translation.dayUnit}`,
+    `${durationFormatter.format(durationDays / 7)} ${translation.weekUnit}`,
+    `${durationFormatter.format(durationDays / 30.44)} ${translation.monthUnit}`,
+  ].join(" · ");
+
+  let unit;
+  let periodDays;
+  let periodLabel;
+  if (durationDays < 14) {
+    unit = translation.dayUnit;
+    periodDays = 1;
+    periodLabel = translation.dayPeriod;
+  } else if (durationDays <= 56) {
+    unit = translation.weekUnit;
+    periodDays = 7;
+    periodLabel = translation.weekPeriod;
+  } else {
+    unit = translation.monthUnit;
+    periodDays = 30.44;
+    periodLabel = translation.monthPeriod;
+  }
+  timelineUnitOutput.textContent = unit;
+
+  if (!targets) {
+    document.querySelector("#timeline-status").textContent = translation.unavailableMilestones;
+    return;
+  }
+
+  const periodCount = Math.ceil(durationDays / periodDays);
+  const milestones = Array.from({ length: periodCount }, (_, index) => {
+    const period = index + 1;
+    const progress = Math.min((period * periodDays) / durationDays, 1);
+    return {
+      label: periodLabel.replace("{period}", numberFormatter.format(period)),
+      prospects: Math.ceil(targets.prospects * progress),
+      leads: Math.ceil(targets.leads * progress),
+      customers: Math.ceil(targets.customers * progress),
+    };
+  });
+
+  milestones.forEach((milestone) => {
+    const row = document.createElement("tr");
+    const periodCell = document.createElement("td");
+    periodCell.textContent = milestone.label;
+    row.append(periodCell);
+
+    ["prospects", "leads", "customers"].forEach((key) => {
+      const cell = document.createElement("td");
+      cell.textContent = numberFormatter.format(milestone[key]);
+      row.append(cell);
+    });
+
+    milestoneRows.append(row);
+  });
+  document.querySelector("#timeline-status").textContent = "";
 }
 
 function updateLanguage() {
@@ -296,6 +442,8 @@ function updateLanguage() {
 
 currencyInput.addEventListener("change", updateCurrencySymbols);
 languageInput.addEventListener("change", updateLanguage);
+campaignStartInput.addEventListener("input", () => updateCampaignTimeline());
+campaignEndInput.addEventListener("input", () => updateCampaignTimeline());
 
 const today = new Date();
 const campaignEnd = new Date(today);
