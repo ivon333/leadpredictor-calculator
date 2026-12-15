@@ -113,6 +113,7 @@ body {
 .settings-panel,
 .funnel-panel,
 .rates-panel,
+.timeline-panel,
 .metric-card {
   border: 1px solid rgba(139, 154, 174, 0.14);
   border-radius: 16px;
@@ -308,7 +309,7 @@ h1 {
 .dashboard-main {
   min-width: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
   gap: 20px;
 }
 
@@ -532,6 +533,106 @@ h1 {
 .rates-panel {
   padding: 20px 24px 18px;
   background: linear-gradient(145deg, rgba(33, 44, 60, 0.98), rgba(29, 40, 55, 0.98));
+}
+
+.timeline-panel {
+  min-width: 0;
+  padding: 20px 24px;
+  background: linear-gradient(145deg, rgba(33, 44, 60, 0.98), rgba(29, 40, 55, 0.98));
+}
+
+.timeline-heading {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.timeline-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.35px;
+}
+
+.duration-summary {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.duration-item {
+  min-width: 0;
+  padding: 11px 13px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid rgba(161, 174, 192, 0.1);
+  border-radius: 8px;
+  background: rgba(57, 69, 87, 0.28);
+}
+
+.duration-item span {
+  color: #aeb8c6;
+  font-size: 10px;
+}
+
+.duration-item strong {
+  overflow-wrap: anywhere;
+  color: #edf0f4;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.milestone-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(161, 174, 192, 0.12);
+  border-radius: 8px;
+}
+
+.milestone-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.milestone-table th,
+.milestone-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(161, 174, 192, 0.1);
+  color: #cbd2dc;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.milestone-table th {
+  background: rgba(57, 69, 87, 0.35);
+  color: #e2e7ed;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.milestone-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.milestone-table td:not(:first-child),
+.milestone-table th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.milestone-table tbody tr:last-child td {
+  color: #f3f5f8;
+  font-weight: 600;
+}
+
+.timeline-status {
+  min-height: 14px;
+  margin: 10px 0 0;
+  color: #f0c4a6;
+  font-size: 11px;
 }
 
 .rates-heading {
