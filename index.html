@@ -11,49 +11,59 @@
   <body>
     <main class="app">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Lead Predictor home">
+        <a class="brand" href="#" aria-label="Lead Predictor home" data-i18n-aria="brandHome">
           <span class="brand-mark" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </span>
-          <span class="brand-name"><strong>Lead</strong> Predictor</span>
+          <span class="brand-name" data-i18n="brand"><strong>Lead</strong> Predictor</span>
         </a>
-        <span class="topbar-note"><span class="status-dot"></span> Live campaign estimate</span>
+        <span class="topbar-note"><span class="status-dot"></span> <span data-i18n="liveEstimate">Live campaign estimate</span></span>
       </header>
 
-      <section class="dashboard" aria-label="Campaign lead calculator">
+      <section class="dashboard" aria-label="Campaign lead calculator" data-i18n-aria="dashboardLabel">
         <aside class="settings-panel" aria-labelledby="campaign-title">
           <div class="section-heading">
-            <p class="eyebrow">CAMPAIGN PLANNER</p>
-            <h1 id="campaign-title">Campaign inputs</h1>
+            <p class="eyebrow" data-i18n="campaignPlanner">CAMPAIGN PLANNER</p>
+            <h1 id="campaign-title" data-i18n="campaignInputs">Campaign inputs</h1>
           </div>
 
-          <label class="field-label" for="currency">Currency</label>
+          <label class="field-label" for="language" data-i18n="language">Language</label>
+          <div class="select-field">
+            <span aria-hidden="true" id="language-preview">EN</span>
+            <select id="language" aria-label="Language" data-i18n-aria="language">
+              <option value="en" selected>English (EN)</option>
+              <option value="fr">Français (FR)</option>
+              <option value="bg">Български (BG)</option>
+            </select>
+          </div>
+
+          <label class="field-label" for="currency" data-i18n="currency">Currency</label>
           <div class="select-field">
             <span aria-hidden="true" id="currency-preview">$</span>
-            <select id="currency" aria-label="Currency">
+            <select id="currency" aria-label="Currency" data-i18n-aria="currency">
               <option value="USD" selected>USD — US Dollar ($)</option>
               <option value="EUR">EUR — Euro (€)</option>
               <option value="BGN">BGN — Bulgarian lev (лв.)</option>
             </select>
           </div>
 
-          <label class="field-label" for="revenue">Total revenue</label>
+          <label class="field-label" for="revenue" data-i18n="revenue">Total revenue</label>
           <div class="number-field">
             <span class="currency-symbol" aria-hidden="true">$</span>
-            <input id="revenue" type="number" min="0" step="any" value="10000" inputmode="decimal">
+            <input id="revenue" type="number" min="0" step="any" value="10000" inputmode="decimal" aria-label="Total revenue" data-i18n-aria="revenue">
           </div>
 
-          <label class="field-label" for="order-value">Average order value</label>
+          <label class="field-label" for="order-value" data-i18n="averageOrderValue">Average order value</label>
           <div class="number-field">
             <span class="currency-symbol" aria-hidden="true">$</span>
-            <input id="order-value" type="number" min="0" step="any" value="1000" inputmode="decimal">
+            <input id="order-value" type="number" min="0" step="any" value="1000" inputmode="decimal" aria-label="Average order value" data-i18n-aria="averageOrderValue">
           </div>
 
           <section class="formula-guide" aria-labelledby="formula-title">
-            <h2 id="formula-title">How it is calculated</h2>
-            <p><strong>Customers</strong> = revenue ÷ average order value</p>
-            <p><strong>Leads</strong> = customers × 100 ÷ lead response rate</p>
-            <p><strong>Prospects</strong> = leads × 100 ÷ prospect response rate</p>
+            <h2 id="formula-title" data-i18n="formulaTitle">How it is calculated</h2>
+            <p data-i18n="formulaCustomers"><strong>Customers</strong> = revenue ÷ average order value</p>
+            <p data-i18n="formulaLeads"><strong>Leads</strong> = customers × 100 ÷ lead response rate</p>
+            <p data-i18n="formulaProspects"><strong>Prospects</strong> = leads × 100 ÷ prospect response rate</p>
           </section>
         </aside>
 
@@ -62,40 +72,40 @@
             <section class="funnel-panel" aria-labelledby="funnel-title">
               <div class="panel-heading">
                 <div>
-                  <p class="eyebrow">PROJECTED AUDIENCE</p>
-                  <h2 id="funnel-title">Campaign funnel</h2>
+                  <p class="eyebrow" data-i18n="projectedAudience">PROJECTED AUDIENCE</p>
+                  <h2 id="funnel-title" data-i18n="campaignFunnel">Campaign funnel</h2>
                 </div>
                 <span class="funnel-mark" aria-hidden="true">↗</span>
               </div>
-              <p class="panel-description">Estimated volume at each stage of your campaign.</p>
+              <p class="panel-description" data-i18n="funnelDescription">Estimated volume at each stage of your campaign.</p>
 
               <div class="funnel-chart" aria-live="polite">
                 <div class="funnel-row">
-                  <div class="funnel-label"><span>Prospects</span><strong id="chart-prospects">125</strong></div>
+                  <div class="funnel-label"><span data-i18n="prospects">Prospects</span><strong id="chart-prospects">125</strong></div>
                   <div class="bar-track"><span class="bar bar-prospects" id="bar-prospects"></span></div>
                 </div>
                 <div class="funnel-row">
-                  <div class="funnel-label"><span>Leads</span><strong id="chart-leads">25</strong></div>
+                  <div class="funnel-label"><span data-i18n="leads">Leads</span><strong id="chart-leads">25</strong></div>
                   <div class="bar-track"><span class="bar bar-leads" id="bar-leads"></span></div>
                 </div>
                 <div class="funnel-row">
-                  <div class="funnel-label"><span>Customers</span><strong id="chart-customers">10</strong></div>
+                  <div class="funnel-label"><span data-i18n="customers">Customers</span><strong id="chart-customers">10</strong></div>
                   <div class="bar-track"><span class="bar bar-customers" id="bar-customers"></span></div>
                 </div>
                 <div class="axis-labels"><span>0</span><span id="axis-maximum">125 people</span></div>
               </div>
             </section>
 
-            <section class="metrics" aria-label="Required campaign audience">
+            <section class="metrics" aria-label="Required campaign audience" data-i18n-aria="requiredAudience">
               <article class="metric-card prospects-card">
                 <div class="metric-heading">
                   <span class="metric-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M3.5 9h17"/></svg>
                   </span>
-                  <h2>Prospects</h2>
+                  <h2 data-i18n="prospects">Prospects</h2>
                   <span class="metric-percent" id="prospects-percent">100%</span>
                 </div>
-                <output class="metric-value" id="prospects-count" aria-label="Required prospects">125</output>
+                <output class="metric-value" id="prospects-count" aria-label="Required prospects" data-i18n-aria="requiredProspects">125</output>
                 <div class="metric-track"><span id="prospects-progress"></span></div>
               </article>
 
@@ -104,10 +114,10 @@
                   <span class="metric-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 19a7 7 0 0 1 14 0z"/></svg>
                   </span>
-                  <h2>Leads</h2>
+                  <h2 data-i18n="leads">Leads</h2>
                   <span class="metric-percent" id="leads-percent">20%</span>
                 </div>
-                <output class="metric-value" id="leads-count" aria-label="Required leads">25</output>
+                <output class="metric-value" id="leads-count" aria-label="Required leads" data-i18n-aria="requiredLeads">25</output>
                 <div class="metric-track"><span id="leads-progress"></span></div>
               </article>
 
@@ -116,32 +126,32 @@
                   <span class="metric-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
                   </span>
-                  <h2>Customers</h2>
+                  <h2 data-i18n="customers">Customers</h2>
                   <span class="metric-percent" id="customers-percent">8%</span>
                 </div>
-                <output class="metric-value" id="customers-count" aria-label="Required customers">10</output>
+                <output class="metric-value" id="customers-count" aria-label="Required customers" data-i18n-aria="requiredCustomers">10</output>
                 <div class="metric-track"><span id="customers-progress"></span></div>
               </article>
             </section>
           </div>
 
-          <section class="rates-panel" aria-labelledby="rates-title">
+          <section class="rates-panel" aria-labelledby="rates-title" aria-label="Response rates" data-i18n-aria="responseRates">
             <div class="rates-heading">
               <div>
-                <p class="eyebrow">CONVERSION ASSUMPTIONS</p>
-                <h2 id="rates-title">Response rates</h2>
+                <p class="eyebrow" data-i18n="conversionAssumptions">CONVERSION ASSUMPTIONS</p>
+                <h2 id="rates-title" data-i18n="responseRates">Response rates</h2>
               </div>
-              <span class="rates-help">Adjust to update your estimate</span>
+              <span class="rates-help" data-i18n="adjustRates">Adjust to update your estimate</span>
             </div>
             <div class="rate-control">
-              <label for="lead-rate">Lead response rate</label>
+              <label for="lead-rate" data-i18n="leadResponseRate">Lead response rate</label>
               <output id="lead-rate-value" for="lead-rate">40.00%</output>
-              <input id="lead-rate" type="range" min="1" max="100" step="1" value="40">
+              <input id="lead-rate" type="range" min="1" max="100" step="1" value="40" aria-label="Lead response rate" data-i18n-aria="leadResponseRate">
             </div>
             <div class="rate-control">
-              <label for="prospect-rate">Prospect response rate</label>
+              <label for="prospect-rate" data-i18n="prospectResponseRate">Prospect response rate</label>
               <output id="prospect-rate-value" for="prospect-rate">20.00%</output>
-              <input id="prospect-rate" type="range" min="1" max="100" step="1" value="20">
+              <input id="prospect-rate" type="range" min="1" max="100" step="1" value="20" aria-label="Prospect response rate" data-i18n-aria="prospectResponseRate">
             </div>
             <p class="calculation-status" id="calculation-status" role="status" aria-live="polite"></p>
           </section>
@@ -149,8 +159,8 @@
       </section>
 
       <footer class="footer">
-        <span>LEAD PREDICTOR</span>
-        <span>Plan your campaign with confidence</span>
+        <span data-i18n="footerBrand">LEAD PREDICTOR</span>
+        <span data-i18n="footerTagline">Plan your campaign with confidence</span>
       </footer>
     </main>
   </body>
