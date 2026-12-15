@@ -401,38 +401,39 @@ function updateCampaignChart(targets = currentTargets) {
     tooltipUnit = "month";
   }
 
-  const chartHeight = 300;
-  const top = 14;
-  const bottom = chartHeight - 48;
-  const left = 78;
-  const right = 18;
-  const plotHeight = bottom - top;
+  const top = 18;
+  const left = 58;
+  const right = 48;
   const viewportWidth = chartScroll.clientWidth || 480;
   const periodCount = Math.max(1, Math.ceil(Math.round((durationDays / periodDays) * 10) / 10));
 
   if (!targets) {
     campaignChart.setAttribute("width", viewportWidth);
-    campaignChart.setAttribute("height", chartHeight);
-    campaignChart.setAttribute("viewBox", `0 0 ${viewportWidth} ${chartHeight}`);
+    campaignChart.setAttribute("height", 300);
+    campaignChart.setAttribute("viewBox", `0 0 ${viewportWidth} 300`);
     chartStatus.textContent = translation.unavailableMilestones;
     return;
   }
 
   chartStatus.textContent = "";
   const maxTotal = Math.max(1, targets.prospects);
-  let tickStep = 20;
+  const plotWidth = viewportWidth - left - right;
+  const desiredTickCount = Math.max(2, Math.floor(plotWidth / 58));
+  let tickStep;
   if (maxTotal <= 20) {
-    tickStep = Math.max(1, Math.ceil(maxTotal / 5));
-  } else if (maxTotal > 200) {
-    const roughStep = maxTotal / 6;
+    tickStep = Math.max(1, Math.ceil(maxTotal / desiredTickCount));
+  } else {
+    const roughStep = maxTotal / desiredTickCount;
     const magnitude = 10 ** Math.floor(Math.log10(roughStep));
-    tickStep = [1, 2, 5, 10].find((multiple) => multiple * magnitude >= roughStep) * magnitude;
+    tickStep = Math.max(20, [1, 2, 5, 10].find((multiple) => multiple * magnitude >= roughStep) * magnitude);
   }
   const axisMaximum = Math.max(tickStep, Math.ceil(maxTotal / tickStep) * tickStep);
-  const chartWidth = Math.max(viewportWidth, left + right + periodCount * 44);
-  const plotWidth = chartWidth - left - right;
-  const slotWidth = plotWidth / periodCount;
-  const barWidth = Math.min(42, slotWidth * 0.58);
+  const chartWidth = viewportWidth;
+  const chartHeight = Math.max(300, top + 42 + periodCount * 36);
+  const bottom = chartHeight - 42;
+  const plotHeight = bottom - top;
+  const slotHeight = plotHeight / periodCount;
+  const barHeight = Math.min(26, slotHeight * 0.62);
 
   campaignChart.setAttribute("width", chartWidth);
   campaignChart.setAttribute("height", chartHeight);
@@ -443,19 +444,19 @@ function updateCampaignChart(targets = currentTargets) {
   );
 
   for (let value = 0; value <= axisMaximum; value += tickStep) {
-    const y = bottom - (value / axisMaximum) * plotHeight;
+    const x = left + (value / axisMaximum) * plotWidth;
     campaignChart.append(
       createSvgElement("line", {
-        x1: left,
-        x2: chartWidth - right,
-        y1: y,
-        y2: y,
+        x1: x,
+        x2: x,
+        y1: top,
+        y2: bottom,
         class: value === 0 ? "chart-axis" : "chart-gridline",
       }),
       createSvgElement("text", {
-        x: left - 8,
-        y: y + 3,
-        "text-anchor": "end",
+        x,
+        y: bottom + 15,
+        "text-anchor": "middle",
         class: "chart-tick-label",
       }, `${numberFormatter.format(value)} ${translation.people}`),
     );
@@ -464,8 +465,8 @@ function updateCampaignChart(targets = currentTargets) {
   campaignChart.append(
     createSvgElement("line", {
       x1: left,
-      x2: left,
-      y1: top,
+      x2: chartWidth - right,
+      y1: bottom,
       y2: bottom,
       class: "chart-axis",
     }),
@@ -488,7 +489,7 @@ function updateCampaignChart(targets = currentTargets) {
   });
 
   milestones.forEach((milestone, index) => {
-    const centerX = left + slotWidth * (index + 0.5);
+    const centerY = top + slotHeight * (index + 0.5);
     const group = createSvgElement("g", {
       class: "chart-bar",
       tabindex: "0",
@@ -512,13 +513,13 @@ function updateCampaignChart(targets = currentTargets) {
       { key: "prospects", value: Math.max(0, milestone.prospects - milestone.leads) },
     ];
     segments.forEach(({ key, value: segmentValue }) => {
-      const segmentHeight = (segmentValue / axisMaximum) * plotHeight;
-      const y = bottom - ((stackedValue + segmentValue) / axisMaximum) * plotHeight;
+      const segmentWidth = (segmentValue / axisMaximum) * plotWidth;
+      const x = left + (stackedValue / axisMaximum) * plotWidth;
       group.append(createSvgElement("rect", {
-        x: centerX - barWidth / 2,
-        y,
-        width: barWidth,
-        height: segmentHeight,
+        x,
+        y: centerY - barHeight / 2,
+        width: segmentWidth,
+        height: barHeight,
         rx: 1.5,
         class: `chart-${key}`,
       }));
@@ -528,9 +529,9 @@ function updateCampaignChart(targets = currentTargets) {
     campaignChart.append(
       group,
       createSvgElement("text", {
-        x: centerX,
-        y: bottom + 16,
-        "text-anchor": "middle",
+        x: left - 9,
+        y: centerY + 3,
+        "text-anchor": "end",
         class: "chart-period-label",
       }, numberFormatter.format(milestone.period)),
     );
@@ -538,11 +539,18 @@ function updateCampaignChart(targets = currentTargets) {
 
   campaignChart.append(
     createSvgElement("text", {
+      x: 13,
+      y: top + plotHeight / 2,
+      transform: `rotate(-90 13 ${top + plotHeight / 2})`,
+      "text-anchor": "middle",
+      class: "chart-axis-title",
+    }, axisTitle),
+    createSvgElement("text", {
       x: left + plotWidth / 2,
       y: chartHeight - 5,
       "text-anchor": "middle",
       class: "chart-axis-title",
-    }, axisTitle),
+    }, translation.axisPeopleTitle),
   );
 }
 
@@ -578,6 +586,7 @@ currencyInput.addEventListener("change", updateCurrencySymbols);
 languageInput.addEventListener("change", updateLanguage);
 campaignStartInput.addEventListener("input", () => updateCampaignChart());
 campaignEndInput.addEventListener("input", () => updateCampaignChart());
+window.addEventListener("resize", () => updateCampaignChart());
 campaignChart.addEventListener("pointermove", (event) => {
   const bar = event.target.closest(".chart-bar");
   if (bar) showChartTooltip(bar, event);
