@@ -171,6 +171,35 @@ h1 {
   color: #aeb8c6;
 }
 
+.date-field {
+  height: 43px;
+  margin-bottom: 20px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #49566a;
+  border-radius: 8px;
+  background: rgba(57, 69, 87, 0.48);
+  color: #f3f5f8;
+}
+
+.date-field:focus-within {
+  border-color: #9eabbc;
+  box-shadow: 0 0 0 2px rgba(174, 185, 200, 0.12);
+}
+
+.date-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f3f5f8;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 13px;
+}
+
 .select-field {
   position: relative;
   height: 43px;

@@ -28,6 +28,8 @@ const translations = {
     campaignInputs: "Campaign inputs",
     language: "Language",
     currency: "Currency",
+    campaignStart: "Campaign start",
+    campaignEnd: "Campaign end",
     revenue: "Total revenue",
     averageOrderValue: "Average order value",
     formulaTitle: "How it is calculated",
@@ -68,6 +70,8 @@ const translations = {
     campaignInputs: "Paramètres de campagne",
     language: "Langue",
     currency: "Devise",
+    campaignStart: "Début de campagne",
+    campaignEnd: "Fin de campagne",
     revenue: "Chiffre d’affaires total",
     averageOrderValue: "Valeur moyenne d’une commande",
     formulaTitle: "Méthode de calcul",
@@ -108,6 +112,8 @@ const translations = {
     campaignInputs: "Входни данни за кампанията",
     language: "Език",
     currency: "Валута",
+    campaignStart: "Начало на кампанията",
+    campaignEnd: "Край на кампанията",
     revenue: "Общ оборот",
     averageOrderValue: "Средна стойност на поръчката",
     formulaTitle: "Начин на изчисление",
@@ -253,6 +259,13 @@ function updateCurrencySymbols() {
   currencyPreview.textContent = symbol;
 }
 
+function formatLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function updateLanguage() {
   currentLanguage = languageInput.value;
   const translation = translations[currentLanguage];
@@ -283,6 +296,12 @@ function updateLanguage() {
 
 currencyInput.addEventListener("change", updateCurrencySymbols);
 languageInput.addEventListener("change", updateLanguage);
+
+const today = new Date();
+const campaignEnd = new Date(today);
+campaignEnd.setDate(campaignEnd.getDate() + 30);
+document.querySelector("#campaign-start").value = formatLocalDate(today);
+document.querySelector("#campaign-end").value = formatLocalDate(campaignEnd);
 
 updateCurrencySymbols();
 updateCalculator();
