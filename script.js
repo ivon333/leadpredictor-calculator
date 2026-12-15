@@ -9,9 +9,12 @@ const currencyPreview = document.querySelector("#currency-preview");
 const languagePreview = document.querySelector("#language-preview");
 const campaignStartInput = document.querySelector("#campaign-start");
 const campaignEndInput = document.querySelector("#campaign-end");
-const milestoneRows = document.querySelector("#milestone-rows");
-const campaignDurationOutput = document.querySelector("#campaign-duration");
-const timelineUnitOutput = document.querySelector("#timeline-unit");
+const campaignChart = document.querySelector("#campaign-chart");
+const chartScroll = document.querySelector(".chart-scroll");
+const chartTooltip = document.querySelector("#chart-tooltip");
+const chartDuration = document.querySelector("#chart-duration");
+const chartStatus = document.querySelector("#chart-status");
+const svgNamespace = "http://www.w3.org/2000/svg";
 const currencySymbols = {
   USD: "$",
   EUR: "€",
@@ -35,22 +38,22 @@ const translations = {
     currency: "Currency",
     campaignStart: "Campaign start",
     campaignEnd: "Campaign end",
-    milestonePlanner: "MILESTONE PLANNER",
-    timelineTitle: "Campaign timeline",
-    cumulativeTargets: "Cumulative target by period",
-    totalDuration: "Total duration",
-    timelineUnit: "Timeline unit",
-    periodColumn: "Period",
+    chartDescription: "Cumulative audience targets by campaign period.",
+    chartTitle: "Campaign target chart",
+    chartLegend: "Campaign target series",
+    axisPeopleTitle: "People",
+    dayAxis: "Days",
+    weekAxis: "Weeks",
+    monthAxis: "Months",
+    dayTooltip: "Day #{period}",
+    weekTooltip: "Week #{period}",
+    monthTooltip: "Month #{period}",
     dayUnit: "days",
     weekUnit: "weeks",
     monthUnit: "months",
-    dayPeriod: "Day {period}",
-    weekPeriod: "Week {period}",
-    monthPeriod: "Month {period}",
-    milestoneTable: "Cumulative campaign milestones",
     selectCampaignDates: "Select both campaign dates to calculate the timeline.",
     invalidCampaignDates: "Campaign end must be on or after campaign start.",
-    unavailableMilestones: "Enter valid revenue and average order value to generate milestones.",
+    unavailableMilestones: "Enter valid revenue and average order value to display the chart.",
     revenue: "Total revenue",
     averageOrderValue: "Average order value",
     formulaTitle: "How it is calculated",
@@ -93,22 +96,22 @@ const translations = {
     currency: "Devise",
     campaignStart: "Début de campagne",
     campaignEnd: "Fin de campagne",
-    milestonePlanner: "PLANIFICATION DES JALONS",
-    timelineTitle: "Calendrier de campagne",
-    cumulativeTargets: "Objectif cumulé par période",
-    totalDuration: "Durée totale",
-    timelineUnit: "Unité de temps",
-    periodColumn: "Période",
+    chartDescription: "Objectifs cumulés de contacts, prospects qualifiés et clients par période.",
+    chartTitle: "Graphique des objectifs de campagne",
+    chartLegend: "Séries des objectifs de campagne",
+    axisPeopleTitle: "Personnes",
+    dayAxis: "Jours",
+    weekAxis: "Semaines",
+    monthAxis: "Mois",
+    dayTooltip: "Jour nº {period}",
+    weekTooltip: "Semaine nº {period}",
+    monthTooltip: "Mois nº {period}",
     dayUnit: "jours",
     weekUnit: "semaines",
     monthUnit: "mois",
-    dayPeriod: "Jour {period}",
-    weekPeriod: "Semaine {period}",
-    monthPeriod: "Mois {period}",
-    milestoneTable: "Jalons cumulés de la campagne",
     selectCampaignDates: "Sélectionnez les deux dates de campagne pour calculer le calendrier.",
     invalidCampaignDates: "La fin de campagne doit être postérieure ou égale à son début.",
-    unavailableMilestones: "Saisissez un chiffre d’affaires et une valeur moyenne de commande valides pour générer les jalons.",
+    unavailableMilestones: "Saisissez un chiffre d’affaires et une valeur moyenne de commande valides pour afficher le graphique.",
     revenue: "Chiffre d’affaires total",
     averageOrderValue: "Valeur moyenne d’une commande",
     formulaTitle: "Méthode de calcul",
@@ -151,22 +154,22 @@ const translations = {
     currency: "Валута",
     campaignStart: "Начало на кампанията",
     campaignEnd: "Край на кампанията",
-    milestonePlanner: "ПЛАНИРАНЕ НА ЕТАПИ",
-    timelineTitle: "График на кампанията",
-    cumulativeTargets: "Натрупваща се цел за периода",
-    totalDuration: "Обща продължителност",
-    timelineUnit: "Мерна единица",
-    periodColumn: "Период",
+    chartDescription: "Натрупващи се цели за контакти, потенциални клиенти и клиенти по период.",
+    chartTitle: "Графика на целите на кампанията",
+    chartLegend: "Показатели на кампанията",
+    axisPeopleTitle: "Хора",
+    dayAxis: "Дни",
+    weekAxis: "Седмици",
+    monthAxis: "Месеци",
+    dayTooltip: "Ден №{period}",
+    weekTooltip: "Седмица №{period}",
+    monthTooltip: "Месец №{period}",
     dayUnit: "дни",
     weekUnit: "седмици",
     monthUnit: "месеца",
-    dayPeriod: "Ден {period}",
-    weekPeriod: "Седмица {period}",
-    monthPeriod: "Месец {period}",
-    milestoneTable: "Натрупващи се етапи на кампанията",
     selectCampaignDates: "Изберете начална и крайна дата, за да изчислите графика.",
     invalidCampaignDates: "Краят на кампанията трябва да е на или след началната дата.",
-    unavailableMilestones: "Въведете валиден оборот и средна стойност на поръчката, за да генерирате етапите.",
+    unavailableMilestones: "Въведете валиден оборот и средна стойност на поръчката, за да се покаже графиката.",
     revenue: "Общ оборот",
     averageOrderValue: "Средна стойност на поръчката",
     formulaTitle: "Начин на изчисление",
@@ -210,22 +213,10 @@ const outputs = {
   customers: document.querySelector("#customers-count"),
 };
 
-const chartOutputs = {
-  prospects: document.querySelector("#chart-prospects"),
-  leads: document.querySelector("#chart-leads"),
-  customers: document.querySelector("#chart-customers"),
-};
-
 const progressBars = {
   prospects: document.querySelector("#prospects-progress"),
   leads: document.querySelector("#leads-progress"),
   customers: document.querySelector("#customers-progress"),
-};
-
-const chartBars = {
-  prospects: document.querySelector("#bar-prospects"),
-  leads: document.querySelector("#bar-leads"),
-  customers: document.querySelector("#bar-customers"),
 };
 
 const percentOutputs = {
@@ -250,21 +241,15 @@ function setUnavailable(message) {
   Object.values(outputs).forEach((output) => {
     output.textContent = "—";
   });
-  Object.values(chartOutputs).forEach((output) => {
-    output.textContent = "—";
-  });
   Object.values(progressBars).forEach((bar) => {
-    bar.style.width = "0%";
-  });
-  Object.values(chartBars).forEach((bar) => {
     bar.style.width = "0%";
   });
   Object.values(percentOutputs).forEach((output) => {
     output.textContent = "—";
   });
-  document.querySelector("#axis-maximum").textContent = "—";
   statusMessage.textContent = message;
-  updateCampaignTimeline(null);
+  currentTargets = null;
+  updateCampaignChart(null);
 }
 
 function updateCalculator() {
@@ -295,17 +280,14 @@ function updateCalculator() {
 
   Object.entries(values).forEach(([key, value]) => {
     outputs[key].textContent = numberFormatter.format(value);
-    chartOutputs[key].textContent = numberFormatter.format(value);
     const share = (value / maximum) * 100;
     progressBars[key].style.width = `${share}%`;
-    chartBars[key].style.width = `${share}%`;
     percentOutputs[key].textContent = `${Math.round(share)}%`;
   });
 
-  document.querySelector("#axis-maximum").textContent = `${numberFormatter.format(maximum)} ${translations[currentLanguage].people}`;
   statusMessage.textContent = "";
   currentTargets = values;
-  updateCampaignTimeline(values);
+  updateCampaignChart(values);
 }
 
 function updateCurrencySymbols() {
@@ -328,24 +310,62 @@ function dateToUtcDay(value) {
   return Date.UTC(year, month - 1, day) / 86400000;
 }
 
-function updateCampaignTimeline(targets = currentTargets) {
+function createSvgElement(tagName, attributes = {}, text = "") {
+  const element = document.createElementNS(svgNamespace, tagName);
+  Object.entries(attributes).forEach(([name, value]) => {
+    element.setAttribute(name, value);
+  });
+  if (text) element.textContent = text;
+  return element;
+}
+
+function hideChartTooltip() {
+  chartTooltip.hidden = true;
+}
+
+function showChartTooltip(bar, event) {
+  if (!bar) return;
+  const translation = translations[currentLanguage];
+  const period = Number(bar.dataset.period);
+  const template = translation[`${bar.dataset.unit}Tooltip`];
+  const title = document.createElement("strong");
+  title.textContent = template.replace("{period}", numberFormatter.format(period));
+  chartTooltip.replaceChildren(title);
+
+  ["prospects", "leads", "customers"].forEach((key) => {
+    const line = document.createElement("div");
+    line.textContent = `${translation[key]}: ${numberFormatter.format(Number(bar.dataset[key]))}`;
+    chartTooltip.append(line);
+  });
+
+  const bounds = bar.getBoundingClientRect();
+  const hasPointer = event && event.type === "pointermove";
+  const pointerX = hasPointer ? event.clientX : bounds.left + bounds.width / 2;
+  chartTooltip.hidden = false;
+  const tooltipBounds = chartTooltip.getBoundingClientRect();
+  chartTooltip.style.left = `${Math.max(8, Math.min(pointerX + 12, window.innerWidth - tooltipBounds.width - 8))}px`;
+  const top = bounds.top - tooltipBounds.height - 8;
+  chartTooltip.style.top = `${top >= 8 ? top : Math.min(bounds.bottom + 8, window.innerHeight - tooltipBounds.height - 8)}px`;
+}
+
+function updateCampaignChart(targets = currentTargets) {
   const translation = translations[currentLanguage];
   const startValue = campaignStartInput.value;
   const endValue = campaignEndInput.value;
-  milestoneRows.replaceChildren();
+  chartTooltip.hidden = true;
+  campaignChart.replaceChildren();
+  campaignChart.setAttribute("aria-label", translation.chartTitle);
 
   if (!startValue || !endValue) {
-    campaignDurationOutput.textContent = "—";
-    timelineUnitOutput.textContent = "—";
-    document.querySelector("#timeline-status").textContent = translation.selectCampaignDates;
+    chartDuration.textContent = "—";
+    chartStatus.textContent = translation.selectCampaignDates;
     return;
   }
 
   const elapsedDays = dateToUtcDay(endValue) - dateToUtcDay(startValue);
   if (elapsedDays < 0) {
-    campaignDurationOutput.textContent = "—";
-    timelineUnitOutput.textContent = "—";
-    document.querySelector("#timeline-status").textContent = translation.invalidCampaignDates;
+    chartDuration.textContent = "—";
+    chartStatus.textContent = translation.invalidCampaignDates;
     return;
   }
 
@@ -354,7 +374,7 @@ function updateCampaignTimeline(targets = currentTargets) {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  campaignDurationOutput.textContent = [
+  chartDuration.textContent = [
     `${durationFormatter.format(durationDays)} ${translation.dayUnit}`,
     `${durationFormatter.format(durationDays / 7)} ${translation.weekUnit}`,
     `${durationFormatter.format(durationDays / 30.44)} ${translation.monthUnit}`,
@@ -362,54 +382,168 @@ function updateCampaignTimeline(targets = currentTargets) {
 
   let unit;
   let periodDays;
-  let periodLabel;
+  let axisTitle;
+  let tooltipUnit;
   if (durationDays < 14) {
-    unit = translation.dayUnit;
+    unit = "day";
     periodDays = 1;
-    periodLabel = translation.dayPeriod;
+    axisTitle = translation.dayAxis;
+    tooltipUnit = "day";
   } else if (durationDays <= 56) {
-    unit = translation.weekUnit;
+    unit = "week";
     periodDays = 7;
-    periodLabel = translation.weekPeriod;
+    axisTitle = translation.weekAxis;
+    tooltipUnit = "week";
   } else {
-    unit = translation.monthUnit;
+    unit = "month";
     periodDays = 30.44;
-    periodLabel = translation.monthPeriod;
+    axisTitle = translation.monthAxis;
+    tooltipUnit = "month";
   }
-  timelineUnitOutput.textContent = unit;
+
+  const chartHeight = 300;
+  const top = 14;
+  const bottom = chartHeight - 48;
+  const left = 78;
+  const right = 18;
+  const plotHeight = bottom - top;
+  const viewportWidth = chartScroll.clientWidth || 480;
+  const periodCount = Math.max(1, Math.ceil(Math.round((durationDays / periodDays) * 10) / 10));
 
   if (!targets) {
-    document.querySelector("#timeline-status").textContent = translation.unavailableMilestones;
+    campaignChart.setAttribute("width", viewportWidth);
+    campaignChart.setAttribute("height", chartHeight);
+    campaignChart.setAttribute("viewBox", `0 0 ${viewportWidth} ${chartHeight}`);
+    chartStatus.textContent = translation.unavailableMilestones;
     return;
   }
 
-  const periodCount = Math.ceil(durationDays / periodDays);
+  chartStatus.textContent = "";
+  const maxTotal = Math.max(1, targets.prospects);
+  let tickStep = 20;
+  if (maxTotal <= 20) {
+    tickStep = Math.max(1, Math.ceil(maxTotal / 5));
+  } else if (maxTotal > 200) {
+    const roughStep = maxTotal / 6;
+    const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+    tickStep = [1, 2, 5, 10].find((multiple) => multiple * magnitude >= roughStep) * magnitude;
+  }
+  const axisMaximum = Math.max(tickStep, Math.ceil(maxTotal / tickStep) * tickStep);
+  const chartWidth = Math.max(viewportWidth, left + right + periodCount * 44);
+  const plotWidth = chartWidth - left - right;
+  const slotWidth = plotWidth / periodCount;
+  const barWidth = Math.min(42, slotWidth * 0.58);
+
+  campaignChart.setAttribute("width", chartWidth);
+  campaignChart.setAttribute("height", chartHeight);
+  campaignChart.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
+  campaignChart.append(
+    createSvgElement("title", {}, translation.chartTitle),
+    createSvgElement("desc", {}, translation.chartDescription),
+  );
+
+  for (let value = 0; value <= axisMaximum; value += tickStep) {
+    const y = bottom - (value / axisMaximum) * plotHeight;
+    campaignChart.append(
+      createSvgElement("line", {
+        x1: left,
+        x2: chartWidth - right,
+        y1: y,
+        y2: y,
+        class: value === 0 ? "chart-axis" : "chart-gridline",
+      }),
+      createSvgElement("text", {
+        x: left - 8,
+        y: y + 3,
+        "text-anchor": "end",
+        class: "chart-tick-label",
+      }, `${numberFormatter.format(value)} ${translation.people}`),
+    );
+  }
+
+  campaignChart.append(
+    createSvgElement("line", {
+      x1: left,
+      x2: left,
+      y1: top,
+      y2: bottom,
+      class: "chart-axis",
+    }),
+  );
+
   const milestones = Array.from({ length: periodCount }, (_, index) => {
     const period = index + 1;
-    const progress = Math.min((period * periodDays) / durationDays, 1);
+    const progress = period / periodCount;
+    const finalPeriod = period === periodCount;
+    const cumulativeTarget = (target) => {
+      const count = Math.ceil(target * progress);
+      return finalPeriod ? target : Math.min(count, Math.max(0, target - 1));
+    };
     return {
-      label: periodLabel.replace("{period}", numberFormatter.format(period)),
-      prospects: Math.ceil(targets.prospects * progress),
-      leads: Math.ceil(targets.leads * progress),
-      customers: Math.ceil(targets.customers * progress),
+      period,
+      prospects: cumulativeTarget(targets.prospects),
+      leads: cumulativeTarget(targets.leads),
+      customers: cumulativeTarget(targets.customers),
     };
   });
 
-  milestones.forEach((milestone) => {
-    const row = document.createElement("tr");
-    const periodCell = document.createElement("td");
-    periodCell.textContent = milestone.label;
-    row.append(periodCell);
+  milestones.forEach((milestone, index) => {
+    const centerX = left + slotWidth * (index + 0.5);
+    const group = createSvgElement("g", {
+      class: "chart-bar",
+      tabindex: "0",
+      role: "img",
+      "data-period": milestone.period,
+      "data-unit": tooltipUnit,
+      "data-prospects": milestone.prospects,
+      "data-leads": milestone.leads,
+      "data-customers": milestone.customers,
+    });
+    const tooltipTitle = translation[`${tooltipUnit}Tooltip`].replace(
+      "{period}",
+      numberFormatter.format(milestone.period),
+    );
+    group.setAttribute("aria-label", `${tooltipTitle}. ${translation.prospects}: ${numberFormatter.format(milestone.prospects)}. ${translation.leads}: ${numberFormatter.format(milestone.leads)}. ${translation.customers}: ${numberFormatter.format(milestone.customers)}.`);
 
-    ["prospects", "leads", "customers"].forEach((key) => {
-      const cell = document.createElement("td");
-      cell.textContent = numberFormatter.format(milestone[key]);
-      row.append(cell);
+    let stackedValue = 0;
+    const segments = [
+      { key: "customers", value: milestone.customers },
+      { key: "leads", value: Math.max(0, milestone.leads - milestone.customers) },
+      { key: "prospects", value: Math.max(0, milestone.prospects - milestone.leads) },
+    ];
+    segments.forEach(({ key, value: segmentValue }) => {
+      const segmentHeight = (segmentValue / axisMaximum) * plotHeight;
+      const y = bottom - ((stackedValue + segmentValue) / axisMaximum) * plotHeight;
+      group.append(createSvgElement("rect", {
+        x: centerX - barWidth / 2,
+        y,
+        width: barWidth,
+        height: segmentHeight,
+        rx: 1.5,
+        class: `chart-${key}`,
+      }));
+      stackedValue += segmentValue;
     });
 
-    milestoneRows.append(row);
+    campaignChart.append(
+      group,
+      createSvgElement("text", {
+        x: centerX,
+        y: bottom + 16,
+        "text-anchor": "middle",
+        class: "chart-period-label",
+      }, numberFormatter.format(milestone.period)),
+    );
   });
-  document.querySelector("#timeline-status").textContent = "";
+
+  campaignChart.append(
+    createSvgElement("text", {
+      x: left + plotWidth / 2,
+      y: chartHeight - 5,
+      "text-anchor": "middle",
+      class: "chart-axis-title",
+    }, axisTitle),
+  );
 }
 
 function updateLanguage() {
@@ -442,8 +576,19 @@ function updateLanguage() {
 
 currencyInput.addEventListener("change", updateCurrencySymbols);
 languageInput.addEventListener("change", updateLanguage);
-campaignStartInput.addEventListener("input", () => updateCampaignTimeline());
-campaignEndInput.addEventListener("input", () => updateCampaignTimeline());
+campaignStartInput.addEventListener("input", () => updateCampaignChart());
+campaignEndInput.addEventListener("input", () => updateCampaignChart());
+campaignChart.addEventListener("pointermove", (event) => {
+  const bar = event.target.closest(".chart-bar");
+  if (bar) showChartTooltip(bar, event);
+  else hideChartTooltip();
+});
+campaignChart.addEventListener("pointerleave", hideChartTooltip);
+campaignChart.addEventListener("focusin", (event) => {
+  const bar = event.target.closest(".chart-bar");
+  if (bar) showChartTooltip(bar, event);
+});
+campaignChart.addEventListener("focusout", hideChartTooltip);
 
 const today = new Date();
 const campaignEnd = new Date(today);

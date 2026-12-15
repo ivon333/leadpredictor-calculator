@@ -85,25 +85,20 @@
                   <p class="eyebrow" data-i18n="projectedAudience">PROJECTED AUDIENCE</p>
                   <h2 id="funnel-title" data-i18n="campaignFunnel">Campaign funnel</h2>
                 </div>
-                <span class="funnel-mark" aria-hidden="true">↗</span>
+                <span class="duration-badge" id="chart-duration">—</span>
               </div>
-              <p class="panel-description" data-i18n="funnelDescription">Estimated volume at each stage of your campaign.</p>
+              <p class="panel-description" data-i18n="chartDescription">Cumulative audience targets by campaign period.</p>
 
-              <div class="funnel-chart" aria-live="polite">
-                <div class="funnel-row">
-                  <div class="funnel-label"><span data-i18n="prospects">Prospects</span><strong id="chart-prospects">125</strong></div>
-                  <div class="bar-track"><span class="bar bar-prospects" id="bar-prospects"></span></div>
-                </div>
-                <div class="funnel-row">
-                  <div class="funnel-label"><span data-i18n="leads">Leads</span><strong id="chart-leads">25</strong></div>
-                  <div class="bar-track"><span class="bar bar-leads" id="bar-leads"></span></div>
-                </div>
-                <div class="funnel-row">
-                  <div class="funnel-label"><span data-i18n="customers">Customers</span><strong id="chart-customers">10</strong></div>
-                  <div class="bar-track"><span class="bar bar-customers" id="bar-customers"></span></div>
-                </div>
-                <div class="axis-labels"><span>0</span><span id="axis-maximum">125 people</span></div>
+              <div class="chart-legend" aria-label="Chart legend" data-i18n-aria="chartLegend">
+                <span><i class="legend-swatch legend-prospects"></i><span data-i18n="prospects">Prospects</span></span>
+                <span><i class="legend-swatch legend-leads"></i><span data-i18n="leads">Leads</span></span>
+                <span><i class="legend-swatch legend-customers"></i><span data-i18n="customers">Customers</span></span>
               </div>
+              <div class="chart-scroll">
+                <svg id="campaign-chart" role="img" aria-label="Campaign funnel chart" data-i18n-aria="chartTitle"></svg>
+                <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+              </div>
+              <p class="chart-status" id="chart-status" role="status" aria-live="polite"></p>
             </section>
 
             <section class="metrics" aria-label="Required campaign audience" data-i18n-aria="requiredAudience">
@@ -166,39 +161,6 @@
             <p class="calculation-status" id="calculation-status" role="status" aria-live="polite"></p>
           </section>
 
-          <section class="timeline-panel" aria-labelledby="timeline-title" aria-label="Campaign timeline" data-i18n-aria="timelineTitle">
-            <div class="timeline-heading">
-              <div>
-                <p class="eyebrow" data-i18n="milestonePlanner">MILESTONE PLANNER</p>
-                <h2 id="timeline-title" data-i18n="timelineTitle">Campaign timeline</h2>
-              </div>
-              <span class="rates-help" data-i18n="cumulativeTargets">Cumulative target by period</span>
-            </div>
-            <div class="duration-summary">
-              <div class="duration-item">
-                <span data-i18n="totalDuration">Total duration</span>
-                <strong id="campaign-duration">—</strong>
-              </div>
-              <div class="duration-item">
-                <span data-i18n="timelineUnit">Timeline unit</span>
-                <strong id="timeline-unit">—</strong>
-              </div>
-            </div>
-            <div class="milestone-table-wrap">
-              <table class="milestone-table" aria-label="Cumulative campaign milestones" data-i18n-aria="milestoneTable">
-                <thead>
-                  <tr>
-                    <th scope="col" data-i18n="periodColumn">Period</th>
-                    <th scope="col" data-i18n="prospects">Prospects</th>
-                    <th scope="col" data-i18n="leads">Leads</th>
-                    <th scope="col" data-i18n="customers">Customers</th>
-                  </tr>
-                </thead>
-                <tbody id="milestone-rows"></tbody>
-              </table>
-            </div>
-            <p class="timeline-status" id="timeline-status" role="status" aria-live="polite"></p>
-          </section>
         </div>
       </section>
 
