@@ -27,15 +27,25 @@
             <h1 id="campaign-title">Campaign inputs</h1>
           </div>
 
+          <label class="field-label" for="currency">Currency</label>
+          <div class="select-field">
+            <span aria-hidden="true" id="currency-preview">$</span>
+            <select id="currency" aria-label="Currency">
+              <option value="USD" selected>USD — US Dollar ($)</option>
+              <option value="EUR">EUR — Euro (€)</option>
+              <option value="BGN">BGN — Bulgarian lev (лв.)</option>
+            </select>
+          </div>
+
           <label class="field-label" for="revenue">Total revenue</label>
           <div class="number-field">
-            <span aria-hidden="true">$</span>
+            <span class="currency-symbol" aria-hidden="true">$</span>
             <input id="revenue" type="number" min="0" step="any" value="10000" inputmode="decimal">
           </div>
 
           <label class="field-label" for="order-value">Average order value</label>
           <div class="number-field">
-            <span aria-hidden="true">$</span>
+            <span class="currency-symbol" aria-hidden="true">$</span>
             <input id="order-value" type="number" min="0" step="any" value="1000" inputmode="decimal">
           </div>
 

@@ -171,6 +171,58 @@ h1 {
   color: #aeb8c6;
 }
 
+.select-field {
+  position: relative;
+  height: 43px;
+  margin-bottom: 20px;
+  padding: 0 34px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #49566a;
+  border-radius: 8px;
+  background: rgba(57, 69, 87, 0.48);
+  color: #cbd2dc;
+}
+
+.select-field:focus-within {
+  border-color: #9eabbc;
+  box-shadow: 0 0 0 2px rgba(174, 185, 200, 0.12);
+}
+
+.select-field > span {
+  flex: 0 0 auto;
+  color: #e2e7ed;
+  font-size: 13px;
+}
+
+.select-field::after {
+  position: absolute;
+  right: 14px;
+  color: #aeb8c6;
+  content: "⌄";
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.select-field select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: transparent;
+  color: #f3f5f8;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.select-field option {
+  background: #263345;
+  color: #f3f5f8;
+}
+
 .number-field:focus-within {
   border-color: #9eabbc;
   box-shadow: 0 0 0 2px rgba(174, 185, 200, 0.12);
