@@ -1,8 +1,14 @@
 const revenueInput = document.querySelector("#revenue");
 const orderValueInput = document.querySelector("#order-value");
+const currencyInput = document.querySelector("#currency");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
 const statusMessage = document.querySelector("#calculation-status");
+const currencySymbols = {
+  USD: "$",
+  EUR: "€",
+  BGN: "лв.",
+};
 
 const outputs = {
   prospects: document.querySelector("#prospects-count"),
@@ -106,8 +112,19 @@ function updateCalculator() {
   statusMessage.textContent = "";
 }
 
+function updateCurrencySymbols() {
+  const symbol = currencySymbols[currencyInput.value];
+  document.querySelectorAll(".currency-symbol").forEach((element) => {
+    element.textContent = symbol;
+  });
+  document.querySelector("#currency-preview").textContent = symbol;
+}
+
 [revenueInput, orderValueInput, leadRateInput, prospectRateInput].forEach((input) => {
   input.addEventListener("input", updateCalculator);
 });
 
+currencyInput.addEventListener("change", updateCurrencySymbols);
+
+updateCurrencySymbols();
 updateCalculator();
