@@ -1,14 +1,148 @@
 const revenueInput = document.querySelector("#revenue");
 const orderValueInput = document.querySelector("#order-value");
 const currencyInput = document.querySelector("#currency");
+const languageInput = document.querySelector("#language");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
 const statusMessage = document.querySelector("#calculation-status");
+const currencyPreview = document.querySelector("#currency-preview");
+const languagePreview = document.querySelector("#language-preview");
 const currencySymbols = {
   USD: "$",
   EUR: "€",
   BGN: "лв.",
 };
+const languageSettings = {
+  en: { locale: "en-US", code: "EN" },
+  fr: { locale: "fr-FR", code: "FR" },
+  bg: { locale: "bg-BG", code: "BG" },
+};
+const translations = {
+  en: {
+    pageTitle: "Lead Predictor",
+    brand: "<strong>Lead</strong> Predictor",
+    brandHome: "Lead Predictor home",
+    liveEstimate: "Live campaign estimate",
+    dashboardLabel: "Campaign lead calculator",
+    campaignPlanner: "CAMPAIGN PLANNER",
+    campaignInputs: "Campaign inputs",
+    language: "Language",
+    currency: "Currency",
+    revenue: "Total revenue",
+    averageOrderValue: "Average order value",
+    formulaTitle: "How it is calculated",
+    formulaCustomers: "<strong>Customers</strong> = revenue ÷ average order value",
+    formulaLeads: "<strong>Leads</strong> = customers × 100 ÷ lead response rate",
+    formulaProspects: "<strong>Prospects</strong> = leads × 100 ÷ prospect response rate",
+    projectedAudience: "PROJECTED AUDIENCE",
+    campaignFunnel: "Campaign funnel",
+    funnelDescription: "Estimated volume at each stage of your campaign.",
+    prospects: "Prospects",
+    leads: "Leads",
+    customers: "Customers",
+    requiredAudience: "Required campaign audience",
+    requiredProspects: "Required prospects",
+    requiredLeads: "Required leads",
+    requiredCustomers: "Required customers",
+    conversionAssumptions: "CONVERSION ASSUMPTIONS",
+    responseRates: "Response rates",
+    adjustRates: "Adjust to update your estimate",
+    leadResponseRate: "Lead response rate",
+    prospectResponseRate: "Prospect response rate",
+    footerBrand: "LEAD PREDICTOR",
+    footerTagline: "Plan your campaign with confidence",
+    people: "people",
+    invalidRevenue: "Enter a valid total revenue to calculate the audience.",
+    invalidOrderValue: "Average order value must be greater than zero.",
+    usdOption: "USD — US Dollar ($)",
+    eurOption: "EUR — Euro (€)",
+    bgnOption: "BGN — Bulgarian lev (лв.)",
+  },
+  fr: {
+    pageTitle: "Prédicteur de prospects",
+    brand: "<strong>Prédicteur</strong> de prospects",
+    brandHome: "Accueil du prédicteur de prospects",
+    liveEstimate: "Estimation de campagne en direct",
+    dashboardLabel: "Calculateur de prospects de campagne",
+    campaignPlanner: "PLANIFICATEUR DE CAMPAGNE",
+    campaignInputs: "Paramètres de campagne",
+    language: "Langue",
+    currency: "Devise",
+    revenue: "Chiffre d’affaires total",
+    averageOrderValue: "Valeur moyenne d’une commande",
+    formulaTitle: "Méthode de calcul",
+    formulaCustomers: "<strong>Clients</strong> = chiffre d’affaires ÷ valeur moyenne d’une commande",
+    formulaLeads: "<strong>Prospects qualifiés</strong> = clients × 100 ÷ taux de réponse des prospects qualifiés",
+    formulaProspects: "<strong>Contacts</strong> = prospects qualifiés × 100 ÷ taux de réponse des contacts",
+    projectedAudience: "AUDIENCE ESTIMÉE",
+    campaignFunnel: "Entonnoir de campagne",
+    funnelDescription: "Volume estimé à chaque étape de votre campagne.",
+    prospects: "Contacts",
+    leads: "Prospects qualifiés",
+    customers: "Clients",
+    requiredAudience: "Audience requise pour la campagne",
+    requiredProspects: "Nombre de contacts requis",
+    requiredLeads: "Nombre de prospects qualifiés requis",
+    requiredCustomers: "Nombre de clients requis",
+    conversionAssumptions: "HYPOTHÈSES DE CONVERSION",
+    responseRates: "Taux de réponse",
+    adjustRates: "Ajustez les taux pour actualiser l’estimation",
+    leadResponseRate: "Taux de réponse des prospects qualifiés",
+    prospectResponseRate: "Taux de réponse des contacts",
+    footerBrand: "PRÉDICTEUR DE PROSPECTS",
+    footerTagline: "Planifiez votre campagne en toute confiance",
+    people: "personnes",
+    invalidRevenue: "Saisissez un chiffre d’affaires total valide pour calculer l’audience.",
+    invalidOrderValue: "La valeur moyenne d’une commande doit être supérieure à zéro.",
+    usdOption: "USD — Dollar américain ($)",
+    eurOption: "EUR — Euro (€)",
+    bgnOption: "BGN — Lev bulgare (лв.)",
+  },
+  bg: {
+    pageTitle: "Прогнозиране на потенциални клиенти",
+    brand: "<strong>Прогноза</strong> за потенциални клиенти",
+    brandHome: "Начало на прогнозата за потенциални клиенти",
+    liveEstimate: "Текуща прогноза за кампанията",
+    dashboardLabel: "Калкулатор за потенциални клиенти",
+    campaignPlanner: "ПЛАНИРАНЕ НА КАМПАНИЯ",
+    campaignInputs: "Входни данни за кампанията",
+    language: "Език",
+    currency: "Валута",
+    revenue: "Общ оборот",
+    averageOrderValue: "Средна стойност на поръчката",
+    formulaTitle: "Начин на изчисление",
+    formulaCustomers: "<strong>Клиенти</strong> = оборот ÷ средна стойност на поръчката",
+    formulaLeads: "<strong>Потенциални клиенти</strong> = клиенти × 100 ÷ процент на отговор от потенциални клиенти",
+    formulaProspects: "<strong>Контакти</strong> = потенциални клиенти × 100 ÷ процент на отговор от контакти",
+    projectedAudience: "ПРОГНОЗИРАНА АУДИТОРИЯ",
+    campaignFunnel: "Фуния на кампанията",
+    funnelDescription: "Прогнозен брой на всеки етап от кампанията.",
+    prospects: "Контакти",
+    leads: "Потенциални клиенти",
+    customers: "Клиенти",
+    requiredAudience: "Необходима аудитория за кампанията",
+    requiredProspects: "Необходими контакти",
+    requiredLeads: "Необходими потенциални клиенти",
+    requiredCustomers: "Необходими клиенти",
+    conversionAssumptions: "ПРЕДПОЛОЖЕНИЯ ЗА КОНВЕРСИЯ",
+    responseRates: "Проценти на отговор",
+    adjustRates: "Променете процентите, за да обновите прогнозата",
+    leadResponseRate: "Процент на отговор от потенциални клиенти",
+    prospectResponseRate: "Процент на отговор от контакти",
+    footerBrand: "ПРОГНОЗИРАНЕ НА ПОТЕНЦИАЛНИ КЛИЕНТИ",
+    footerTagline: "Планирайте кампанията си уверено",
+    people: "души",
+    invalidRevenue: "Въведете валиден общ оборот, за да изчислите аудиторията.",
+    invalidOrderValue: "Средната стойност на поръчката трябва да е по-голяма от нула.",
+    usdOption: "USD — щатски долар ($)",
+    eurOption: "EUR — евро (€)",
+    bgnOption: "BGN — български лев (лв.)",
+  },
+};
+let currentLanguage = languageInput.value;
+let numberFormatter = new Intl.NumberFormat(languageSettings[currentLanguage].locale, {
+  maximumFractionDigits: 0,
+});
 
 const outputs = {
   prospects: document.querySelector("#prospects-count"),
@@ -40,12 +174,11 @@ const percentOutputs = {
   customers: document.querySelector("#customers-percent"),
 };
 
-const numberFormatter = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 0,
-});
-
 function percentage(value) {
-  return `${value.toFixed(2)}%`;
+  return `${new Intl.NumberFormat(languageSettings[currentLanguage].locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value)}%`;
 }
 
 function setRateProgress(input) {
@@ -85,11 +218,11 @@ function updateCalculator() {
   const prospectResponseRate = Number(prospectRateInput.value);
 
   if (revenueInput.value.trim() === "" || !Number.isFinite(revenue) || revenue < 0) {
-    setUnavailable("Enter a valid total revenue to calculate the audience.");
+    setUnavailable(translations[currentLanguage].invalidRevenue);
     return;
   }
   if (orderValueInput.value.trim() === "" || !Number.isFinite(averageOrderValue) || averageOrderValue <= 0) {
-    setUnavailable("Average order value must be greater than zero.");
+    setUnavailable(translations[currentLanguage].invalidOrderValue);
     return;
   }
 
@@ -108,7 +241,7 @@ function updateCalculator() {
     percentOutputs[key].textContent = `${Math.round(share)}%`;
   });
 
-  document.querySelector("#axis-maximum").textContent = `${numberFormatter.format(maximum)} people`;
+  document.querySelector("#axis-maximum").textContent = `${numberFormatter.format(maximum)} ${translations[currentLanguage].people}`;
   statusMessage.textContent = "";
 }
 
@@ -117,7 +250,31 @@ function updateCurrencySymbols() {
   document.querySelectorAll(".currency-symbol").forEach((element) => {
     element.textContent = symbol;
   });
-  document.querySelector("#currency-preview").textContent = symbol;
+  currencyPreview.textContent = symbol;
+}
+
+function updateLanguage() {
+  currentLanguage = languageInput.value;
+  const translation = translations[currentLanguage];
+  const locale = languageSettings[currentLanguage].locale;
+  document.documentElement.lang = currentLanguage;
+  document.title = translation.pageTitle;
+  languagePreview.textContent = languageSettings[currentLanguage].code;
+  numberFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const key = element.dataset.i18n;
+    element.innerHTML = translation[key];
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    const key = element.dataset.i18nAria;
+    element.setAttribute("aria-label", translation[key]);
+  });
+
+  currencyInput.options[0].textContent = translation.usdOption;
+  currencyInput.options[1].textContent = translation.eurOption;
+  currencyInput.options[2].textContent = translation.bgnOption;
+  updateCalculator();
 }
 
 [revenueInput, orderValueInput, leadRateInput, prospectRateInput].forEach((input) => {
@@ -125,6 +282,7 @@ function updateCurrencySymbols() {
 });
 
 currencyInput.addEventListener("change", updateCurrencySymbols);
+languageInput.addEventListener("change", updateLanguage);
 
 updateCurrencySymbols();
 updateCalculator();
